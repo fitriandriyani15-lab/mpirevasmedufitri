@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Hello, World!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Hello World!</h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPI Transformasi: Translasi - Kelas XI Fase F</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/dist/solid.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/dist/viewport.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/dist/browser.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        header h1 { font-size: 1.3rem; font-weight: 600; }
+        header p { font-size: 0.85rem; opacity: 0.9; text-align: right; }
+
+        /* Main Container 16:9 Aspect Ratio */
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 55px);
+        }
+
+        /* Panel Kiri (50%) */
+        .panel-left {
+            width: 50%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #e0e0e0;
+        }
+
+        /* Navigasi Tab */
+        .tabs {
+            display: flex;
+            background: #e9ecef;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: none;
+            font-weight: bold;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn:hover { background: #dee2e6; }
+        .tab-btn.active {
+            background: white;
+            color: #1e3c72;
+            border-bottom: 3px solid #1e3c72;
+        }
+
+        /* Konten Tab */
+        .tab-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .tab-content.active { display: block; }
+
+        h2 { color: #1e3c72; margin-bottom: 15px; font-size: 1.2rem; border-bottom: 2px solid #1e3c72; padding-bottom: 5px;}
+        p, li { font-size: 0.95rem; line-height: 1.6; color: #333; margin-bottom: 10px; }
+        ol, ul { padding-left: 20px; }
+
+        .highlight {
+            background: #e7f1ff;
+            padding: 12px;
+            border-left: 4px solid #0d6efd;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+
+        /* Sistem Evaluasi/Kuis */
+        .quiz-container { display: none; }
+        .quiz-container.active { display: block; }
+        .question { font-weight: 600; margin-bottom: 15px; font-size: 1rem; }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: #fff;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .option-btn:hover { background: #f8f9fa; border-color: #1e3c72; }
+        .option-btn.correct { background: #d1e7dd; border-color: #badbcc; color: #0f5132; pointer-events: none;}
+        .option-btn.wrong { background: #f8d7da; border-color: #f5c2c7; color: #842029; pointer-events: none;}
+
+        .quiz-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .nav-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        #result-box {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        .score-badge {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1e3c72;
+            margin: 15px 0;
+        }
+
+        /* Panel Kanan (50% - Iframe) */
+        .panel-right {
+            width: 50%;
+            height: 100%;
+            background: #000;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>MPI: Transformasi Geometri (Translasi)</h1>
+            <p>Fase F / Kelas XI SMA</p>
+        </div>
+        <div>
+            <p><strong>Penyusun:</strong> Fitri Andriyani, M.Pd.</p>
+            <p>SMA Muhammadiyah 10 GKB Gresik</p>
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <div class="panel-left">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab(event, 'tujuan')">Tujuan</button>
+                <button class="tab-btn" onclick="openTab(event, 'materi')">Uraian Materi</button>
+                <button class="tab-btn" onclick="openTab(event, 'evaluasi')">Evaluasi</button>
+            </div>
+
+            <div id="tujuan" class="tab-content active">
+                <h2>Tujuan Pembelajaran</h2>
+                <p>Melalui media pembelajaran interaktif ini, Anda diharapkan mampu:</p>
+                <ol>
+                    <li>Menjelaskan konsep translasi (pergeseran) pada bidang koordinat kartesius secara intuitif dan matematis.</li>
+                    <li>Menentukan koordinat bayangan suatu objek (titik, garis, atau kurva) setelah ditranslasikan oleh matriks transformasi \(T = \begin{pmatrix} a \\ b \end{pmatrix}\).</li>
+                    <li>Memecahkan masalah kontekstual nyata yang berkaitan dengan transformasi geometri translasi.</li>
+                </ol>
+                <div class="highlight">
+                    <strong>Petunjuk Penggunaan:</strong> Gunakan panel simulasi di sebelah kanan untuk mengeksplorasi visualisasi 3D/AR dari Assembler Edu guna membantu memahami materi dan menyelesaikan soal evaluasi.
+                </div>
+            </div>
+
+            <div id="materi" class="tab-content">
+                <h2>Uraian Materi: Translasi (Pergeseran)</h2>
+                <p><strong>Definisi:</strong> Translasi adalah jenis transformasi geometri yang memindahkan setiap titik pada bidang dengan arah dan jarak tertentu sesuai dengan komponen pergeseran.</p>
+                
+                <div class="highlight">
+                    Jika titik \(P(x, y)\) digeser sejauh \(a\) satuan searah sumbu X dan \(b\) satuan searah sumbu Y, maka komponen translasinya adalah \(T = \begin{pmatrix} a \\ b \end{pmatrix}\). Koordinat bayangan \(P'(x', y')\) ditentukan oleh formula:
+                    $$x' = x + a$$
+                    $$y' = y + b$$
+                </div>
+
+                <p><strong>Contoh Kasus:</strong></p>
+                <p>Diketahui titik \(A(3, -2)\) ditranslasikan oleh \(T = \begin{pmatrix} 2 \\ 5 \end{pmatrix}\). Tentukan koordinat bayangan titik \(A\).</p>
+                <p style="padding-left: 15px; font-style: italic;">
+                    Jawab:<br>
+                    \(x' = 3 + 2 = 5\)<br>
+                    \(y' = -2 + 5 = 3\)<br>
+                    Jadi, koordinat bayangan titik \(A\) adalah \(A'(5, 3)\).
+                </p>
+            </div>
+
+            <div id="evaluasi" class="tab-content">
+                <h2>Evaluasi Interaktif</h2>
+                
+                <div id="quiz-flow">
+                    <div id="question-box"></div>
+                    
+                    <div class="quiz-nav">
+                        <span id="question-number">Soal 1 dari 10</span>
+                        <button id="next-btn" class="nav-btn" onclick="nextQuestion()" disabled>Lanjut</button>
+                    </div>
+                </div>
+
+                <div id="result-box">
+                    <h3>Evaluasi Selesai!</h3>
+                    <p>Skor Perolehan Anda:</p>
+                    <div class="score-badge" id="score-val">0</div>
+                    <button class="nav-btn" onclick="restartQuiz()">Ulangi Ujian</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-right">
+            <iframe 
+                src="https://asblr.com/j8oK27v" 
+                allowfullscreen 
+                allow="xr-spatial-tracking; gyroscope; accelerometer; magnetometer;">
+            </iframe>
+        </div>
+
+    </div>
+
+    <script>
+        // Fungsi ganti TAB menu utama
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Database Soal Evaluasi
+        const questions = [
+            { q: "Bayangan titik \\(A(-1, 4)\\) oleh translasi \\(T = \\begin{pmatrix} 3 \\\\ -2 \\end{pmatrix}\\) adalah...", options: ["A'(2, 2)", "A'(2, 6)", "A'(-4, 2)", "A'(4, -2)", "A'(2, -2)"], answer: 0 },
+            { q: "Jika titik \\(B'(5, 1)\\) adalah bayangan dari titik \\(B(x, y)\\) oleh translasi \\(T = \\begin{pmatrix} 2 \\\\ -3 \\end{pmatrix}\\), maka koordinat titik \\(B\\) adalah...", options: ["B(7, -2)", "B(3, 4)", "B(3, -2)", "B(7, 4)", "B(-3, -4)"], answer: 1 },
+            { q: "Translasi \\(T\\) yang memindahkan titik \\(C(2, 3)\\) ke titik \\(C'(7, 1)\\) adalah...", options: ["T = \\begin{pmatrix} 5 \\\\ 2 \\end{pmatrix}", "T = \\begin{pmatrix} -5 \\\\ 2 \\end{pmatrix}", "T = \\begin{pmatrix} 5 \\\\ -2 \\end{pmatrix}", "T = \\begin{pmatrix} -5 \\\\ -2 \\end{pmatrix}", "T = \\begin{pmatrix} 2 \\\\ -5 \\end{pmatrix} "], answer: 2 },
+            { q: "Bayangan garis \\(y = 2x + 3\\) oleh translasi \\(T = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}\\) adalah...", options: ["y = 2x + 1", "y = 2x + 3", "y = 2x + 5", "y = 2x + 2", "y = 2x + 4"], answer: 4 },
+            { q: "Titik \\(D(4, -1)\\) ditranslasikan berturut-turut oleh \\(T_1 = \\begin{pmatrix} 2 \\\\ 3 \\end{pmatrix}\\) dan \\(T_2 = \\begin{pmatrix} -1 \\\\ 5 \\end{pmatrix}\\). Bayangan akhir titik \\(D\\) adalah...", options: ["D''(5, 7)", "D''(5, 2)", "D''(3, 7)", "D''(3, 2)", "D''(6, 7)"], answer: 0 },
+            { q: "Sebuah persegi panjang dengan titik sudut \\(P(1,1), Q(4,1), R(4,3)\\), dan \\(S(1,3)\\) digeser oleh \\(T = \\begin{pmatrix} -2 \\\\ 3 \\end{pmatrix}\\). Koordinat bayangan titik \\(R\\) adalah...", options: ["R'(2, 6)", "R'(6, 6)", "R'(2, 0)", "R'(6, 0)", "R'(-2, 6)"], answer: 0 },
+            { q: "Bayangan kurva \\(y = x^2 - 1\\) oleh translasi \\(T = \\begin{pmatrix} 0 \\\\ 3 \\end{pmatrix}\\) adalah...", options: ["y = x^2 - 4", "y = x^2 + 2", "y = (x-3)^2 - 1", "y = (x+3)^2 - 1", "y = x^2 + 4"], answer: 1 },
+            { q: "Jika translasi \\(T = \\begin{pmatrix} a \\\\ b \\end{pmatrix}\\) memetakan titik \\(E(-2, 5)\\) ke \\(E'(4, 1)\\), maka nilai dari \\(a + b\\) adalah...", options: ["10", "6", "2", "-2", "-6"], answer: 2 },
+            { q: "Bayangan titik \\(F(3, 7)\\) oleh translasi \\(T = \\begin{pmatrix} -5 \\\\ -5 \\end{pmatrix}\\) berada di kuadran...", options: ["I", "II", "III", "IV", "Garis sumbu koordinat"], answer: 1 },
+            { q: "Diketahui translasi \\(T\\) membawa titik \\(1, 4)\\) ke \\(4, 2)\\). Dengan translasi yang sama, titik \\(x, y)\\) akan dibawa ke...", options: ["(x+3, y+2)", "(x-3, y-2)", "(x+3, y-2)", "(x-3, y+2)", "(x+2, y-3)"], answer: 2 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const qData = questions[currentQuestion];
+            const qBox = document.getElementById("question-box");
+            document.getElementById("next-btn").disabled = true;
+            document.getElementById("question-number").innerText = `Soal ${currentQuestion + 1} dari 10`;
+
+            let optionsHtml = qData.options.map((opt, index) => 
+                `<button class="option-btn" onclick="checkAnswer(this, ${index})">${opt}</button>`
+            ).join('');
+
+            qBox.innerHTML = `
+                <div class="question">${qData.q}</div>
+                <div class="options">${optionsHtml}</div>
+            `;
+            
+            // Re-render LaTeX rumus matematika setelah konten berubah
+            MathJax.typeset();
+        }
+
+        function checkAnswer(btn, selectedIndex) {
+            const correctAnswer = questions[currentQuestion].answer;
+            const allButtons = document.querySelectorAll(".option-btn");
+            
+            allButtons.forEach((b, i) => {
+                if(i === correctAnswer) {
+                    b.classList.add("correct");
+                } else if(i === selectedIndex) {
+                    b.classList.add("wrong");
+                }
+                b.style.pointerEvents = "none"; // kunci tombol lain
+            });
+
+            if(selectedIndex === correctAnswer) {
+                score += 10;
+            }
+            document.getElementById("next-btn").disabled = false;
+        }
+
+        function nextQuestion() {
+            if(currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                document.getElementById("quiz-flow").style.display = "none";
+                document.getElementById("result-box").style.display = "block";
+                document.getElementById("score-val").innerText = score;
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById("quiz-flow").style.display = "block";
+            document.getElementById("result-box").style.display = "none";
+            loadQuestion();
+        }
+
+        // Jalankan kuis pertama kali saat halaman dibuka
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
